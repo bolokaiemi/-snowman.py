@@ -1,6 +1,3 @@
-import random
-from ascii_art import snowman
-
 """
 Snowman Meltdown Game
 
@@ -10,67 +7,68 @@ Each incorrect guess causes the ASCII snowman to melt step by step.
 The player wins if they reveal the full word before the snowman completely melts.
 """
 
-
-from game_logic import get_random_word, display_game_state, play_game
-
-
-# Words written in proper format
-words = ["python", "git", "github", "snowman", "meltdown", "help"]
-word = random.choice(words)
-
-# Ensure proper capitalization (extra safety)
-word = word.capitalize()
-
-display = ["_"] * len(word)
-guessed_letters = []
-wrong_guesses = 0
-max_wrong = 4
+import random
+from ascii_art import snowman
+from game_logic import get_random_word, display_game_state
 
 
-print("Welcome to Snowman Meltdown!\n")
+def play_game():
+    words = ["python", "git", "github", "snowman", "meltdown", "help"]
+    word = random.choice(words).capitalize()
 
-while "_" in display and wrong_guesses < max_wrong:
+    display = ["_"] * len(word)
+    guessed_letters = []
+    wrong_guesses = 0
+    max_wrong = len(snowman) - 1  # dynamic based on stages
 
-    # Show the current snowman stage
-    print(snowman[wrong_guesses])
+    print("\n☃️ Welcome to Snowman Meltdown! ☃️\n")
 
-    # Display the word progress
-    print("Word:", " ".join(display))
+    while "_" in display and wrong_guesses < max_wrong:
 
-    guess = input("\nGuess ONE letter: ")
+        # Clearer display
+        display_game_state(snowman, wrong_guesses, display, guessed_letters)
 
-    # Only allow one character
-    if len(guess) != 1:
-        print("Please enter only ONE letter.\n")
-        continue
+        guess = input("Guess ONE letter: ").strip()
 
-    guess_lower = guess.lower()
+        # ✅ Input validation
+        if len(guess) != 1 or not guess.isalpha():
+            print("❌ Please enter a SINGLE alphabetical letter.\n")
+            continue
 
-    # Prevent repeated guesses
-    if guess_lower in guessed_letters:
-        print("You already guessed that letter.\n")
-        continue
+        guess_lower = guess.lower()
 
-    guessed_letters.append(guess_lower)
+        # Prevent repeated guesses
+        if guess_lower in guessed_letters:
+            print("⚠️ You already guessed that letter.\n")
+            continue
 
-    correct_guess = False
+        guessed_letters.append(guess_lower)
 
-    # Check the word letter by letter
-    for i in range(len(word)):
-        if word[i].lower() == guess_lower:
-            display[i] = word[i]  # keeps original case
-            correct_guess = True
+        correct_guess = False
 
-    # Handle incorrect guesses
-    if not correct_guess:
-        wrong_guesses += 1
-        print("Wrong guess! The snowman melts...\n")
+        for i in range(len(word)):
+            if word[i].lower() == guess_lower:
+                display[i] = word[i]
+                correct_guess = True
+
+        if not correct_guess:
+            wrong_guesses += 1
+            print("🔥 Wrong guess! The snowman melts...\n")
+
+    # Final result
+    display_game_state(snowman, wrong_guesses, display, guessed_letters)
+
+    if "_" not in display:
+        print("🎉 Congratulations, you saved the snowman! ⛄")
+    else:
+        print(f"💀 Game Over! The word was: {word}")
 
 
-# Game result
-if "_" not in display:
-    print("\nWord:", " ".join(display))
-    print("Congratulations, you saved the snowman! ⛄")
-else:
-    print(snowman[wrong_guesses])
-    print(f"Game Over! The word was: {word}")
+# ✅ Replay loop
+while True:
+    play_game()
+
+    replay = input("\nDo you want to play again? (y/n): ").strip().lower()
+    if replay != "y":
+        print("Thanks for playing! 👋")
+        break
